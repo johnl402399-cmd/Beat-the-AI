@@ -1,0 +1,220 @@
+<!DOCTYPE html>
+<html lang="en"><head>
+<meta charset="utf-8">
+<title>AI answer-checking lab</title>
+<meta name="claude:search" content="An interactive classroom exercise on checking AI-written data analysis. The visitor reads a question about a small made-up café dataset, an AI's pandas code and conclusion, then marks the line that is wrong or accepts the answer and sees the explanation. Looks like blue-bar computer printout marked with a red pencil. Also: AI verification quiz, spot the bug, pandas error hunt.">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
+<style>
+:root{color-scheme:light dark;
+--bg:light-dark(#fff,#0d1330);--ink:light-dark(#131a35,#edf0ff);--mute:light-dark(#4f587a,#b0b8dc);
+--band:light-dark(#1d3fbb,#1a329a);--bar:light-dark(#e5edff,#19224c);--line:light-dark(#b9c8f3,#3a4784);
+--paper:light-dark(#fff,#111941);--red:light-dark(#cf2415,#ff7d6e);--btn:light-dark(#131a35,#edf0ff);--btnink:light-dark(#fff,#0d1330);
+--mono:"IBM Plex Mono",Consolas,Menlo,monospace}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "IBM Plex Sans",system-ui,sans-serif;overflow-x:clip}
+header,main,.design{padding:clamp(22px,3vw,44px) max(5vw,16px)}
+header>*,main>*,.design>*{max-width:1240px;margin-inline:auto}
+header{background:var(--band);color:#fff;padding-bottom:0}
+h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin-block:0 12px;letter-spacing:-.02em}
+h2{font-size:clamp(23px,2.6vw,31px);line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
+h3{font-size:16px;margin:0 0 6px}
+p{margin:0 0 12px;max-width:68ch}
+header p{max-width:1240px}header p span{display:block;max-width:68ch}
+nav{display:flex;gap:6px;margin-top:22px}
+nav button{flex:1;max-width:190px;min-height:48px;border:0;border-radius:6px 6px 0 0;background:#ffffff26;color:#fff;font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;padding:4px}
+nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav small{display:block;font-size:13px;font-weight:400}
+button,label,input{touch-action:manipulation}
+:focus-visible{outline:3px solid var(--red);outline-offset:2px}
+.bench{display:grid;grid-template-columns:minmax(0,5fr) minmax(0,7fr);gap:clamp(20px,3vw,44px);align-items:start;margin-top:20px}
+.paper{background:var(--paper);border:1px solid var(--line);padding:10px 26px;
+background-image:radial-gradient(circle at 12px 14px,var(--line) 4px,transparent 4.6px),radial-gradient(circle at 12px 14px,var(--line) 4px,transparent 4.6px);
+background-size:24px 28px;background-repeat:repeat-y;background-position:0 0,100% 0}
+.paper+.paper{margin-top:12px}
+table{width:100%;border-collapse:collapse;font:15px/1.3 var(--mono)}
+caption{text-align:left;font:600 15px var(--mono);padding:6px 8px}
+th,td{text-align:left;padding:0 8px;height:36px}
+th{font-weight:600;color:var(--mute);font-size:14px}
+.n{text-align:right}
+tbody tr:nth-child(odd){background:var(--bar)}
+.pickable tbody tr{cursor:pointer;height:44px}
+tr.on td{box-shadow:inset 0 -2px var(--red);font-weight:600}
+input[type=checkbox],input[type=radio]{accent-color:var(--red);width:18px;height:18px;margin:0;flex:none}
+.sum{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px;font-size:15px}
+.sum p{margin:0;flex:1 1 220px}
+.sum b{font-family:var(--mono)}
+.quiet{border:1px solid var(--line);background:none;color:inherit;border-radius:6px;min-height:44px;padding:0 14px;font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+fieldset{border:0;margin:0;padding:0}
+legend{padding:0;margin-bottom:10px;font-weight:600}
+.opt{display:flex;gap:12px;align-items:center;min-height:48px;padding:8px 12px;cursor:pointer;border:2px solid transparent}
+.opt:nth-of-type(odd){background:var(--bar)}
+.opt code{font:15px/1.5 var(--mono);white-space:pre-wrap}
+.opt:has(:checked){border-color:var(--red);border-radius:60px 22px 50px 18px/22px 46px 20px 50px}
+.ln{font:14px var(--mono);color:var(--mute)}
+.opt:hover{color:var(--red)}
+.out{margin:0;padding:12px 12px 12px 42px;font:600 16px/1.45 var(--mono);white-space:pre-wrap}
+.lab{font-size:14px;color:var(--mute);padding:8px 12px 2px;display:block}
+.say{font-size:17px}
+.ok{margin-top:12px;border:2px solid var(--line);background:none!important;border-radius:6px}
+.go{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;align-items:center}
+.main{background:var(--btn);color:var(--btnink);border:0;border-radius:6px;min-height:48px;padding:0 22px;font:600 16px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
+.main:disabled{opacity:.45;cursor:not-allowed}
+#hint{flex:1 1 100%;margin:0}
+#res{border-top:4px solid var(--red);margin-top:32px;padding-top:22px;scroll-margin-top:12px}
+#res:focus{outline:0}
+.two{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:20px clamp(20px,3vw,44px)}
+.vs{display:flex;flex-wrap:wrap;gap:8px 36px;margin:4px 0 18px}
+.vs div{font-size:15px;color:var(--mute)}
+.vs strong{display:block;font-size:clamp(28px,4vw,42px);line-height:1.1;color:var(--ink)}
+.vs .bad{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
+pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+.log{margin-top:44px}
+.log ol{list-style:none;padding:0;margin:0}
+.log li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:4px 20px;padding:12px;}
+.log li:nth-child(odd){background:var(--bar)}
+.log li b{font-weight:600}
+.design{background:var(--band);color:#fff}
+.design .two{margin-top:20px}.design p{margin:0}
+.design .foot{margin-top:28px;font-size:15px}
+@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small{display:none}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}.lab{padding-inline:8px}}
+@media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
+</style></head><body>
+<header>
+<h1>AI answer-checking lab</h1>
+<p><span>An AI analyzed some data for a campus café. Its code runs without errors, but that does not make the answer right. Check it against the data, then accept it or mark the line that is wrong.</span></p>
+<nav id="nav" aria-label="Cases"></nav>
+</header>
+<main>
+<section aria-labelledby="q"><h2 id="q" tabindex="-1"></h2>
+<div class="bench">
+<div><h3>The data</h3><p>Tick rows to add them up yourself.</p><div id="data"></div>
+<div class="sum"><p id="sum" aria-live="polite"></p><button class="quiet" id="all" type="button">Select all</button></div></div>
+<form id="form"><fieldset id="fs"><legend>The AI's answer: is any part wrong?</legend><div id="ans"></div></fieldset>
+<div class="go"><button class="main" id="check" disabled>Check my verdict</button><button class="quiet" id="hb" type="button">Give me a hint</button><p id="hint" aria-live="polite"></p></div></form>
+</div>
+<div id="res" tabindex="-1" hidden></div>
+</section>
+<section class="log"><h2>Your validation log</h2><p id="score" aria-live="polite"></p><ol id="log"></ol><button class="quiet" id="reset" type="button" hidden style="margin-top:14px">Start over</button></section>
+</main>
+<section class="design"><h2>How this exercise teaches</h2>
+<p>A person who understands the analysis can direct and check an AI. A person who does not will be misled by it.</p>
+<div class="two">
+<div><h3>Fundamentals come first</h3><p>In the course this was built for, students write pandas by hand, without AI, for the first seven weeks. Every check here uses only those basics: counting rows, adding a column, comparing groups.</p></div>
+<div><h3>Nothing crashes</h3><p>Each mistake produces a clean, believable result. Students learn that an error message is not the only sign of a problem, and that the data has the final word.</p></div>
+<div><h3>Doubting everything also fails</h3><p>Not every answer is wrong. Rejecting good work costs a point too, so students need evidence for either verdict.</p></div>
+<div><h3>The log is the habit</h3><p>What did the AI claim, what did you check, and what did you find? Students keep the same kind of validation log when they use AI in their projects.</p></div>
+</div>
+<p class="foot">The café and its data are invented. The AI answers are samples written in advance, with typical mistakes; this page does not contact an AI service and saves nothing you do.</p>
+</section>
+<script type="application/json" id="cases">[
+{"name":"Ratings","q":"What is the average customer rating?",
+"tables":[{"name":"df","cols":["order","drink","rating"],"rows":[[101,"Latte",5],[102,"Tea",4],[103,"Mocha",null],[104,"Latte",5],[105,"Tea",4],[106,"Latte",null],[107,"Mocha",5],[108,"Tea",4]]}],
+"stats":["rating"],
+"code":["ratings = df[\"rating\"].fillna(0)","average = ratings.mean()","print(round(average, 2))"],"out":"3.38",
+"say":"The average rating is 3.38 out of 5. Customers are only lukewarm about the café.",
+"wrong":0,"ai":"3.38","truth":"4.5","error":"Blank ratings were counted as zeros",
+"why":"Two customers left no rating. The AI turned those blanks into zeros, as if they had given the worst possible score, and that pulled the average down.",
+"how":"Look at the lowest rating anyone gave. It is 4, so an average below 4 is impossible. Then add the six real ratings and divide by six.",
+"fix":"average = df[\"rating\"].mean()  # skips blanks\nprint(round(average, 2))","fixout":"4.5",
+"hint":"What is the lowest rating anyone actually gave? Can the average be below it?"},
+{"name":"Average sale","q":"What is the average sale across both stores?",
+"tables":[{"name":"df","cols":["order","store","sale"],"rows":[[201,"North",8],[202,"North",12],[203,"South",28],[204,"North",10],[205,"North",9],[206,"South",32],[207,"North",11],[208,"North",10]]}],
+"stats":["sale"],
+"code":["store_avg = df.groupby(\"store\")[\"sale\"].mean()","average = store_avg.mean()","print(average)"],"out":"20.0",
+"say":"Across both stores, the average sale is $20.",
+"wrong":1,"ai":"$20","truth":"$15","error":"Took an average of two averages",
+"why":"North averages $10 and South averages $30, and the AI took the middle of those two. But North made six of the eight sales, so it should count for more.",
+"how":"Select all the rows. The total is $120 over 8 sales, which is $15 each.",
+"fix":"average = df[\"sale\"].mean()\nprint(average)","fixout":"15.0",
+"hint":"Select all the rows and compare the mean you get with the AI's number."},
+{"name":"Top product","q":"Which product brought in the most revenue?",
+"tables":[{"name":"df","cols":["item","units","price"],"rows":[["Coffee",10,3],["Sandwich",6,8],["Muffin",8,2.5],["Tea",9,2],["Coffee",12,3],["Sandwich",5,8],["Muffin",6,2.5],["Tea",7,2]]}],
+"stats":["units","units × price"],
+"code":["df[\"revenue\"] = df[\"units\"] * df[\"price\"]","totals = df.groupby(\"item\")[\"revenue\"].sum()","print(totals.idxmax(), totals.max())"],"out":"Sandwich 88.0",
+"say":"Sandwiches brought in the most revenue, $88, even though coffee sold twice as many units.",
+"wrong":null,"ai":"$88","truth":"$88","error":"Nothing: the answer is correct",
+"why":"The code multiplies units by price, adds up each product, and picks the largest total. The remark about coffee is also true: 22 cups against 11 sandwiches.",
+"how":"Tick the two sandwich rows: 48 + 40 = 88. Then tick the two coffee rows: 30 + 36 = 66. Muffins and tea are lower still.",
+"hint":"Tick both sandwich rows, then both coffee rows. Compare the units and the revenue."},
+{"name":"Members","q":"How much did members spend in total?",
+"tables":[{"name":"orders","cols":["order","customer_id","amount"],"rows":[[301,"C1",20],[302,"C2",15],[303,"C3",30],[304,"C1",10],[305,"C4",25],[306,"C2",5]]},
+{"name":"customers","cols":["customer_id","member"],"rows":[["C1","yes"],["C2","no"],["C3","yes"],["C1","yes"],["C4","no"]]}],
+"stats":["amount"],
+"code":["merged = orders.merge(customers, on=\"customer_id\")","members = merged[merged[\"member\"] == \"yes\"]","print(members[\"amount\"].sum())"],"out":"90",
+"say":"Members spent $90 in total.",
+"wrong":0,"ai":"$90","truth":"$60","error":"The merge counted some orders twice",
+"why":"Customer C1 is listed twice in the customers table. The merge matched each C1 order to both entries, so their $30 of orders was counted as $60.",
+"how":"Members are C1 and C3. Tick their three orders: 20 + 30 + 10 = 60. In code, compare the number of rows before and after a merge: here 6 orders became 8.",
+"fix":"unique = customers.drop_duplicates(\"customer_id\")\nmerged = orders.merge(unique, on=\"customer_id\")\nmembers = merged[merged[\"member\"] == \"yes\"]\nprint(members[\"amount\"].sum())","fixout":"60",
+"hint":"Read the customers table slowly. Does every customer appear once?"},
+{"name":"Promotion","q":"Did the free-cookie promotion increase daily sales?",
+"tables":[{"name":"df","cols":["day","promo","sales"],"rows":[["Mon","no",210],["Tue","no",190],["Wed","no",200],["Thu","no",220],["Fri","yes",300],["Sat","yes",340]]}],
+"stats":["sales"],
+"code":["daily = df.groupby(\"promo\")[\"sales\"].mean()","print(daily[\"no\"], daily[\"yes\"])"],"out":"205.0 320.0",
+"say":"Yes. The free cookies raised sales by $115 a day.",
+"wrong":"say","ai":"Yes, by $115","truth":"We can't tell","error":"The conclusion claims more than the data shows",
+"why":"The code and both averages are right. But the promotion ran only on Friday and Saturday, so the extra sales could come from the cookies or simply from the end of the week.",
+"how":"Check the numbers first; they match. Then ask what else differs between the two groups. Here, every promotion day is a different kind of day.",
+"fix":"Promotion days averaged $115 more, but they were all Friday or Saturday. To test the cookies, compare Fridays and Saturdays with and without the promotion.",
+"hint":"The averages can be right and the sentence still wrong. Which days had the promotion?"}
+]</script>
+<script>{
+const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+const C=JSON.parse($('cases').textContent),done=C.map(()=>null);let cur=0;
+const fmt=n=>String(Math.round(n*100)/100);
+const place=(c,v)=>v==='ok'?'Accepted it':v==='say'?'Marked the conclusion':'Marked line '+(+v+1);
+const key=c=>c.wrong===null?'ok':String(c.wrong);
+const caught=(c,v)=>v===key(c);
+const nav=()=>{$('nav').innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-current="${i===cur}" aria-label="Case ${i+1}: ${esc(c.name)}${done[i]?', checked':''}">${i+1}${done[i]?' ✓':''}<small>${esc(c.name)}</small></button>`).join('')};
+const table=(t,pick)=>`<div class="paper${pick?' pickable':''}"><table><caption>${esc(t.name)}</caption><thead><tr>${pick?'<th><span aria-hidden="true"></span></th>':''}${t.cols.map((h,j)=>`<th class="${num(t,j)?'n':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr>${pick?`<td><input type="checkbox" id="r${i}" data-r="${i}" aria-label="Row ${i+1}: ${esc(r.map(v=>v??'blank').join(', '))}"></td>`:''}${r.map((v,j)=>`<td class="${num(t,j)?'n':''}">${v===null?'':esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+function num(t,j){return j>0&&t.rows.some(r=>typeof r[j]==='number')}
+const boxes=()=>[...document.querySelectorAll('[data-r]')];
+function sum(){
+ const c=C[cur],t=c.tables[0],on=boxes().filter(b=>b.checked);
+ boxes().forEach(b=>b.closest('tr').classList.toggle('on',b.checked));
+ $('all').textContent=on.length===boxes().length?'Clear all':'Select all';
+ $('sum').innerHTML=!on.length?'No rows selected yet.':c.stats.map(s=>{
+  const v=on.map(b=>t.rows[b.dataset.r]).map(r=>s.split(' × ').reduce((a,k)=>{const x=r[t.cols.indexOf(k)];return a===null||x===null?null:a*x},1)).filter(x=>x!==null);
+  return `${esc(s)}: sum <b>${fmt(v.reduce((a,b)=>a+b,0))}</b>, count <b>${v.length}</b>, mean <b>${v.length?fmt(v.reduce((a,b)=>a+b,0)/v.length):'none'}</b>`}).join('<br>');
+}
+function show(i,move){
+ cur=i;const c=C[i],d=done[i];nav();
+ $('q').textContent=c.q;
+ $('data').innerHTML=c.tables.map((t,j)=>table(t,j===0)).join('');
+ const opt=(v,h,k='')=>`<label class="opt ${k}"><input type="radio" name="pick" id="p-${v}" value="${v}"${d===String(v)?' checked':''}>${h}</label>`;
+ $('ans').innerHTML=`<div class="paper"><span class="lab">Code</span>${c.code.map((l,j)=>opt(j,`<small class="ln">${j+1}</small><code>${esc(l)}</code>`)).join('')}<span class="lab">Result it printed</span><p class="out">${esc(c.out)}</p><span class="lab">Conclusion</span>${opt('say',`<span class="say">${esc(c.say)}</span>`)}</div>${opt('ok','<span>Nothing is wrong. I would accept this answer.</span>','ok')}`;
+ $('hint').textContent='';$('fs').disabled=!!d;$('check').hidden=$('hb').hidden=!!d;$('check').disabled=true;
+ sum();result();
+ if(move){$('q').focus({preventScroll:true});$('nav').scrollIntoView({block:'start'})}
+}
+function result(){
+ const c=C[cur],v=done[cur];$('res').hidden=!v;if(!v)return;
+ const right=c.wrong===null,hit=caught(c,v);
+ const where=c.wrong==='say'?'the conclusion':'line '+(c.wrong+1);
+ const head=hit?(right?'Right. This answer holds up.':'You caught it. The problem is '+where+'.'):right?'This one was correct.':v==='ok'?'The AI got this one past you. The problem is '+where+'.':'You were right to doubt it, but the problem is '+where+'.';
+ const next=done.findIndex(x=>!x);
+ $('res').innerHTML=`<h2>${head}</h2><div class="vs"><div>The AI said<strong class="${right?'':'bad'}">${esc(c.ai)}</strong></div><div>The data says<strong>${esc(c.truth)}</strong></div></div>
+<div class="two"><div><h3>${right?'Why it is correct':'What went wrong'}</h3><p>${esc(c.why)}</p><h3>How to check it</h3><p>${esc(c.how)}</p></div>
+${c.fix?`<div><h3>${c.fixout?'Corrected code':'A conclusion the data supports'}</h3><pre>${esc(c.fix)}</pre>${c.fixout?`<p class="out" style="padding-left:12px">${esc(c.fixout)}</p>`:''}</div>`:''}</div>
+<button class="main" type="button" id="next" style="margin-top:8px">${next<0?'See my validation log':'Next case'}</button>`;
+ $('next').onclick=()=>next<0?document.querySelector('.log').scrollIntoView():show(C.findIndex((x,j)=>j>cur&&!done[j])>=0?C.findIndex((x,j)=>j>cur&&!done[j]):next,true);
+}
+function log(){
+ const n=done.filter(Boolean).length,h=C.filter((c,i)=>done[i]&&caught(c,done[i])).length;
+ $('score').textContent=!n?'Each verdict you check is recorded here.':n<C.length?`${h} of ${n} verdicts right so far.`:`${h} of ${n} verdicts right. ${h===n?'You would be hard to mislead.':'Reopen a case above to read its explanation again.'}`;
+ $('log').innerHTML=C.map((c,i)=>done[i]?`<li><b>${esc(c.q)}</b><span>${place(c,done[i])}${caught(c,done[i])?' (right)':' (not quite)'}</span><span>${esc(c.error)}</span></li>`:'').join('');
+ $('reset').hidden=!n;
+}
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
+$('data').onclick=e=>{const r=e.target.closest('.pickable tbody tr');if(!r)return;const b=r.querySelector('input');if(e.target!==b)b.checked=!b.checked;sum()};
+$('all').onclick=()=>{const b=boxes(),v=!b.every(x=>x.checked);b.forEach(x=>x.checked=v);sum()};
+$('form').onchange=()=>{$('check').disabled=false};
+$('hb').onclick=()=>{$('hint').textContent=C[cur].hint};
+$('form').onsubmit=e=>{e.preventDefault();const p=document.querySelector('[name=pick]:checked');if(!p||done[cur])return;done[cur]=p.value;$('fs').disabled=true;$('check').hidden=$('hb').hidden=true;$('hint').textContent='';nav();result();log();$('res').focus({preventScroll:true});$('res').scrollIntoView({block:'start'})};
+$('reset').onclick=()=>{done.fill(null);log();show(0,true)};
+show(0);log();
+}</script>
+</body></html>
