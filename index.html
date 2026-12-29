@@ -22,6 +22,9 @@ h2{font-size:clamp(23px,2.6vw,31px);line-height:1.15;margin:0 0 12px;letter-spac
 h3{font-size:16px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
 header p{max-width:1240px}header p span{display:block;max-width:68ch}
+.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px clamp(20px,3vw,44px);align-items:start;margin-bottom:14px}
+.aim{font-size:19px;line-height:1.4;margin:0}
+address{font-style:normal;font-size:15px;line-height:1.45}address b{display:block;font-size:18px}address span{display:block;margin-top:4px}
 nav{display:flex;gap:6px;margin-top:22px}
 nav button{flex:1;max-width:190px;min-height:48px;border:0;border-radius:6px 6px 0 0;background:#ffffff26;color:#fff;font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;padding:4px}
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
@@ -78,12 +81,15 @@ pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-
 .design{background:var(--band);color:#fff}
 .design .two{margin-top:20px}.design p{margin:0}
 .design .foot{margin-top:28px;font-size:15px}
-@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.bench,.two,.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small{display:none}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}.lab{padding-inline:8px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style></head><body>
 <header>
-<h1>AI answer-checking lab</h1>
+<div class="top"><div><h1>AI answer-checking lab</h1>
+<p class="aim">A practice tool that teaches students to verify AI-generated data analysis before trusting it.</p></div>
+<address><b>Yucong Liu, Ph.D.</b><span>Associate Professor of Information Systems and Analytics</span>
+<span>Certifications: Vanderbilt University – Generative AI Software Engineering | IBM Data Science | CompTIA Security+</span></address></div>
 <p><span>An AI analyzed some data for a campus café. Its code runs without errors, but that does not make the answer right. Check it against the data, then accept it or mark the line that is wrong.</span></p>
 <nav id="nav" aria-label="Cases"></nav>
 </header>
