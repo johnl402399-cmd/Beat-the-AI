@@ -24,7 +24,7 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin-block:0 12px;letter-
 h2{font-size:clamp(23px,2.6vw,31px);line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
 h3{font-size:16px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
-header p{max-width:1240px}header p span{display:block;max-width:68ch}
+header>p{max-width:1240px;margin-inline:auto}header p span{display:block;max-width:68ch}
 .top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px clamp(20px,3vw,44px);align-items:start;margin-bottom:14px}
 .aim{font-size:19px;line-height:1.4;margin:0}
 address{font-style:normal;font-size:15px;line-height:1.45}address b{display:block;font-size:18px}address span{display:block;margin-top:4px}
@@ -92,7 +92,7 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 .log li:nth-child(odd){background:var(--bar)}
 .log li b{font-weight:600}
 .design{background:var(--band);color:#fff}
-.design .two{margin-top:20px}.design p{margin:0}
+.design .two{margin-top:20px}.design p{margin:0}.design>p{max-width:1240px;margin-inline:auto}
 .design .foot{margin-top:28px;font-size:15px}
 @media(max-width:860px){.bench,.two,.top{grid-template-columns:minmax(0,1fr)}}
 @media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small{display:none}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}#ldata table{font-size:13px;letter-spacing:-.04em}#ldata th{font-size:13px}#ldata th,#ldata td{padding:0 2px}.lab{padding-inline:8px}}
