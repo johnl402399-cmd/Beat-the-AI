@@ -4,6 +4,9 @@
 <title>AI answer-checking lab</title>
 <meta name="claude:search" content="An interactive classroom exercise on checking AI-written data analysis. The visitor reads a question about a small made-up café dataset, an AI's pandas code and conclusion, then marks the line that is wrong or accepts the answer and sees the explanation. Looks like blue-bar computer printout marked with a red pencil. Also: AI verification quiz, spot the bug, pandas error hunt.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
+<!-- LIVE QUESTIONS: paste your Cloudflare Worker address between the quotes, for example https://ai-lab.yourname.workers.dev
+     Leave it empty to hide the live section. Never put an API key in this file. -->
+<meta name="lab-api" content="https://ai-lab.johnl402399.workers.dev">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;600&family=IBM+Plex+Sans:wght@400;600;700&display=swap">
 <style>
 :root{color-scheme:light dark;
@@ -73,6 +76,16 @@ legend{padding:0;margin-bottom:10px;font-weight:600}
 .vs strong{display:block;font-size:clamp(28px,4vw,42px);line-height:1.1;color:var(--ink)}
 .vs .bad{text-decoration:line-through;text-decoration-color:var(--red);text-decoration-thickness:4px}
 pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-space:pre-wrap;overflow-wrap:anywhere}
+textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inherit;background:var(--paper);border:2px solid var(--line);border-radius:6px;padding:10px 12px;margin-top:8px;resize:vertical;display:block}
+#ideas .quiet{font-weight:400;text-align:left;padding-block:8px}
+#lstat{flex:1 1 220px;margin:0}
+#lans{margin-top:24px}
+#lans .paper pre{background:none;padding:4px 12px 10px}
+#lans .paper .out{padding:4px 12px 12px;overflow-wrap:anywhere;font-size:15px}
+#lans h3{margin-top:22px}
+.checks{margin:0 0 14px;padding-left:20px}
+.wide{padding-inline:22px;overflow-x:auto}.wide .out{white-space:pre;overflow-x:auto}
+#ldata th,#ldata td{padding:0 4px}#ldata .paper{overflow-x:auto}
 .log{margin-top:44px}
 .log ol{list-style:none;padding:0;margin:0}
 .log li{display:grid;grid-template-columns:minmax(0,3fr) minmax(0,3fr) minmax(0,5fr);gap:4px 20px;padding:12px;}
@@ -82,7 +95,7 @@ pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-
 .design .two{margin-top:20px}.design p{margin:0}
 .design .foot{margin-top:28px;font-size:15px}
 @media(max-width:860px){.bench,.two,.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small{display:none}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}.lab{padding-inline:8px}}
+@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small{display:none}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}#ldata table{font-size:13px;letter-spacing:-.04em}#ldata th{font-size:13px}#ldata th,#ldata td{padding:0 2px}.lab{padding-inline:8px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style></head><body>
 <header>
@@ -94,7 +107,7 @@ pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-
 <nav id="nav" aria-label="Cases"></nav>
 </header>
 <main>
-<section aria-labelledby="q"><h2 id="q" tabindex="-1"></h2>
+<section aria-labelledby="q" id="case"><h2 id="q" tabindex="-1"></h2>
 <div class="bench">
 <div><h3>The data</h3><p>Tick rows to add them up yourself.</p><div id="data"></div>
 <div class="sum"><p id="sum" aria-live="polite"></p><button class="quiet" id="all" type="button">Select all</button></div></div>
@@ -103,6 +116,18 @@ pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-
 </div>
 <div id="res" tabindex="-1" hidden></div>
 </section>
+<section aria-labelledby="lq" id="live" hidden><h2 id="lq" tabindex="-1">Ask Claude your own question</h2>
+<p>This time nothing is prepared. Claude, an AI made by Anthropic, writes the code and a conclusion; your browser then runs that code on the data. There is no answer key, so you decide whether to trust it.</p>
+<div class="bench">
+<div><h3>The data</h3><p>Tick rows to add them up yourself.</p><div id="ldata"></div>
+<div class="sum"><p id="lsum" aria-live="polite"></p><button class="quiet" id="lall" type="button">Select all</button></div></div>
+<div><form id="ask"><label for="lquestion"><b>Your question about this data</b></label>
+<textarea id="lquestion" rows="2" maxlength="300" placeholder="Which item brings in the most revenue?"></textarea>
+<div class="go" id="ideas"></div>
+<div class="go"><button class="main" id="send">Ask Claude</button><p id="lstat" role="status"></p></div>
+<p class="lab" style="padding-inline:0">Do not type personal information. Your question is sent to Claude through this lab's server.</p></form>
+<div id="lans" hidden></div></div>
+</div></section>
 <section class="log"><h2>Your validation log</h2><p id="score" aria-live="polite"></p><ol id="log"></ol><button class="quiet" id="reset" type="button" hidden style="margin-top:14px">Start over</button></section>
 </main>
 <section class="design"><h2>How this exercise teaches</h2>
@@ -113,7 +138,7 @@ pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-
 <div><h3>Doubting everything also fails</h3><p>Not every answer is wrong. Rejecting good work costs a point too, so students need evidence for either verdict.</p></div>
 <div><h3>The log is the habit</h3><p>What did the AI claim, what did you check, and what did you find? Students keep the same kind of validation log when they use AI in their projects.</p></div>
 </div>
-<p class="foot">The café and its data are invented. The AI answers are samples written in advance, with typical mistakes; this page does not contact an AI service and saves nothing you do.</p>
+<p class="foot">The café and its data are invented. The AI answers are samples written in advance, with typical mistakes; <span id="foot">this page does not contact an AI service and saves nothing you do.</span></p>
 </section>
 <script type="application/json" id="cases">[
 {"name":"Ratings","q":"What is the average customer rating?",
@@ -169,31 +194,36 @@ pre{margin:0;padding:12px;background:var(--bar);font:15px/1.5 var(--mono);white-
 ]</script>
 <script>{
 const $=i=>document.getElementById(i),esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
-const C=JSON.parse($('cases').textContent),done=C.map(()=>null);let cur=0;
+const C=JSON.parse($('cases').textContent),done=C.map(()=>null),mine=[];let cur=0;
+const API=document.querySelector('[name=lab-api]').content.trim().replace(/\/+$/,'');
 const fmt=n=>String(Math.round(n*100)/100);
 const place=(c,v)=>v==='ok'?'Accepted it':v==='say'?'Marked the conclusion':'Marked line '+(+v+1);
 const key=c=>c.wrong===null?'ok':String(c.wrong);
 const caught=(c,v)=>v===key(c);
-const nav=()=>{$('nav').innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-current="${i===cur}" aria-label="Case ${i+1}: ${esc(c.name)}${done[i]?', checked':''}">${i+1}${done[i]?' ✓':''}<small>${esc(c.name)}</small></button>`).join('')};
-const table=(t,pick)=>`<div class="paper${pick?' pickable':''}"><table><caption>${esc(t.name)}</caption><thead><tr>${pick?'<th><span aria-hidden="true"></span></th>':''}${t.cols.map((h,j)=>`<th class="${num(t,j)?'n':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr>${pick?`<td><input type="checkbox" id="r${i}" data-r="${i}" aria-label="Row ${i+1}: ${esc(r.map(v=>v??'blank').join(', '))}"></td>`:''}${r.map((v,j)=>`<td class="${num(t,j)?'n':''}">${v===null?'':esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
+const nav=()=>{$('nav').innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-current="${i===cur}" aria-label="Case ${i+1}: ${esc(c.name)}${done[i]?', checked':''}">${i+1}${done[i]?' ✓':''}<small>${esc(c.name)}</small></button>`).join('')+(API?`<button type="button" data-i="live" aria-current="${cur==='live'}">Live<small>Ask Claude</small></button>`:'')};
+const table=(t,pick,id='r')=>`<div class="paper${pick?' pickable':''}"><table><caption>${esc(t.name)}</caption><thead><tr>${pick?'<th><span aria-hidden="true"></span></th>':''}${t.cols.map((h,j)=>`<th class="${num(t,j)?'n':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr>${pick?`<td><input type="checkbox" id="${id}${i}" data-r="${i}" aria-label="Row ${i+1}: ${esc(r.map(v=>v??'blank').join(', '))}"></td>`:''}${r.map((v,j)=>`<td class="${num(t,j)?'n':''}">${v===null?'':esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function num(t,j){return j>0&&t.rows.some(r=>typeof r[j]==='number')}
-const boxes=()=>[...document.querySelectorAll('[data-r]')];
-function sum(){
- const c=C[cur],t=c.tables[0],on=boxes().filter(b=>b.checked);
- boxes().forEach(b=>b.closest('tr').classList.toggle('on',b.checked));
- $('all').textContent=on.length===boxes().length?'Clear all':'Select all';
- $('sum').innerHTML=!on.length?'No rows selected yet.':c.stats.map(s=>{
+const boxes=k=>[...$(k+'data').querySelectorAll('[data-r]')];
+function sum(k,c){
+ const t=c.tables[0],all=boxes(k),on=all.filter(b=>b.checked);
+ all.forEach(b=>b.closest('tr').classList.toggle('on',b.checked));
+ $(k+'all').textContent=on.length===all.length?'Clear all':'Select all';
+ $(k+'sum').innerHTML=!on.length?'No rows selected yet.':c.stats.map(s=>{
   const v=on.map(b=>t.rows[b.dataset.r]).map(r=>s.split(' × ').reduce((a,k)=>{const x=r[t.cols.indexOf(k)];return a===null||x===null?null:a*x},1)).filter(x=>x!==null);
   return `${esc(s)}: sum <b>${fmt(v.reduce((a,b)=>a+b,0))}</b>, count <b>${v.length}</b>, mean <b>${v.length?fmt(v.reduce((a,b)=>a+b,0)/v.length):'none'}</b>`}).join('<br>');
 }
+const picker=(k,get)=>{
+ $(k+'data').onclick=e=>{const r=e.target.closest('.pickable tbody tr');if(!r)return;const b=r.querySelector('input');if(e.target!==b)b.checked=!b.checked;sum(k,get())};
+ $(k+'all').onclick=()=>{const b=boxes(k),v=!b.every(x=>x.checked);b.forEach(x=>x.checked=v);sum(k,get())};
+};
 function show(i,move){
- cur=i;const c=C[i],d=done[i];nav();
+ cur=i;const c=C[i],d=done[i];nav();$('case').hidden=false;$('live').hidden=true;
  $('q').textContent=c.q;
  $('data').innerHTML=c.tables.map((t,j)=>table(t,j===0)).join('');
  const opt=(v,h,k='')=>`<label class="opt ${k}"><input type="radio" name="pick" id="p-${v}" value="${v}"${d===String(v)?' checked':''}>${h}</label>`;
  $('ans').innerHTML=`<div class="paper"><span class="lab">Code</span>${c.code.map((l,j)=>opt(j,`<small class="ln">${j+1}</small><code>${esc(l)}</code>`)).join('')}<span class="lab">Result it printed</span><p class="out">${esc(c.out)}</p><span class="lab">Conclusion</span>${opt('say',`<span class="say">${esc(c.say)}</span>`)}</div>${opt('ok','<span>Nothing is wrong. I would accept this answer.</span>','ok')}`;
  $('hint').textContent='';$('fs').disabled=!!d;$('check').hidden=$('hb').hidden=!!d;$('check').disabled=true;
- sum();result();
+ sum('',c);result();
  if(move){$('q').focus({preventScroll:true});$('nav').scrollIntoView({block:'start'})}
 }
 function result(){
@@ -212,15 +242,96 @@ function log(){
  const n=done.filter(Boolean).length,h=C.filter((c,i)=>done[i]&&caught(c,done[i])).length;
  $('score').textContent=!n?'Each verdict you check is recorded here.':n<C.length?`${h} of ${n} verdicts right so far.`:`${h} of ${n} verdicts right. ${h===n?'You would be hard to mislead.':'Reopen a case above to read its explanation again.'}`;
  $('log').innerHTML=C.map((c,i)=>done[i]?`<li><b>${esc(c.q)}</b><span>${place(c,done[i])}${caught(c,done[i])?' (right)':' (not quite)'}</span><span>${esc(c.error)}</span></li>`:'').join('');
- $('reset').hidden=!n;
+ $('log').innerHTML+=mine.map(m=>`<li><b>${esc(m.q)}</b><span>${m.ok?'Accepted Claude\'s answer':'Rejected Claude\'s answer'}</span><span>${esc(m.note)}</span></li>`).join('');
+ $('reset').hidden=!n&&!mine.length;
 }
-$('nav').onclick=e=>{const b=e.target.closest('button');if(b)show(+b.dataset.i)};
-$('data').onclick=e=>{const r=e.target.closest('.pickable tbody tr');if(!r)return;const b=r.querySelector('input');if(e.target!==b)b.checked=!b.checked;sum()};
-$('all').onclick=()=>{const b=boxes(),v=!b.every(x=>x.checked);b.forEach(x=>x.checked=v);sum()};
+$('nav').onclick=e=>{const b=e.target.closest('button');if(b)b.dataset.i==='live'?openLive():show(+b.dataset.i)};
+picker('',()=>C[cur]);
 $('form').onchange=()=>{$('check').disabled=false};
 $('hb').onclick=()=>{$('hint').textContent=C[cur].hint};
 $('form').onsubmit=e=>{e.preventDefault();const p=document.querySelector('[name=pick]:checked');if(!p||done[cur])return;done[cur]=p.value;$('fs').disabled=true;$('check').hidden=$('hb').hidden=true;$('hint').textContent='';nav();result();log();$('res').focus({preventScroll:true});$('res').scrollIntoView({block:'start'})};
-$('reset').onclick=()=>{done.fill(null);log();show(0,true)};
+$('reset').onclick=()=>{done.fill(null);mine.length=0;log();show(0,true)};
+
+/* Live questions */
+const L={tables:[{name:'df',cols:['order','store','item','units','price','rating'],rows:[
+[501,'North','Latte',2,4.5,5],[502,'North','Tea',1,3,4],[503,'South','Sandwich',3,8,5],[504,'South','Latte',1,4.5,null],[505,'North','Muffin',4,2.5,3],[506,'North','Tea',2,3,null],
+[507,'South','Sandwich',2,8,4],[507,'South','Sandwich',2,8,4],[508,'North','Latte',3,4.5,5],[509,'South','Muffin',2,2.5,2],[510,'North','Sandwich',1,8,4],[511,'South','Tea',1,3,null]]}],stats:['units × price','rating']};
+const ideas=['Which item brings in the most revenue?','What is the average rating at each store?','Do customers rate expensive items higher?'];
+const PY='https://cdn.jsdelivr.net/pyodide/v314.0.8/full/';
+// Claude's code runs in a background worker with no access to this page, and is stopped if it takes too long.
+const RUNNER=`import {loadPyodide} from "${PY}pyodide.mjs";
+let py;
+const ready=(async()=>{py=await loadPyodide({indexURL:"${PY}"});await py.loadPackage("pandas");
+py.runPython(\`import sys,io,json,contextlib,traceback
+import numpy as np, pandas as pd
+sys.modules["js"]=None
+sys.modules["pyodide_js"]=None
+pd.set_option("display.width",70)
+def run_code(code,data):
+    d=json.loads(data);df=pd.DataFrame(d["rows"],columns=d["cols"])
+    out=io.StringIO();ok=True
+    with contextlib.redirect_stdout(out),contextlib.redirect_stderr(io.StringIO()):
+        try: exec(code,{"df":df,"pd":pd,"np":np})
+        except Exception as e: ok=False;print(traceback.format_exception_only(e)[-1].strip())
+    return json.dumps([ok,out.getvalue()[:3000]])
+\`);postMessage({ready:true})})().catch(e=>postMessage({broken:String(e)}));
+onmessage=async e=>{await ready;if(!py)return;const f=py.globals.get("run_code");try{const [ok,out]=JSON.parse(f(e.data.code,e.data.data));postMessage({ok,out})}catch(x){postMessage({ok:false,out:String(x).slice(-300)})}};`;
+let runner=null;
+function python(){
+ if(runner)return runner;
+ const url=URL.createObjectURL(new Blob([RUNNER],{type:'text/javascript'})),w=new Worker(url,{type:'module'});
+ const r=runner={w};
+ r.ready=new Promise((ok,no)=>{const t=setTimeout(()=>no(Error('slow')),120000);w.onerror=()=>{clearTimeout(t);no(Error('load'))};w.onmessage=e=>{clearTimeout(t);e.data.ready?ok():no(Error(e.data.broken))}});
+ r.ready.catch(()=>{w.terminate();if(runner===r)runner=null});
+ return r;
+}
+async function runCode(code){
+ const r=python();await r.ready;
+ return new Promise(ok=>{const t=setTimeout(()=>{r.w.terminate();runner=null;ok({ok:false,out:'Stopped: the code ran for more than 10 seconds.'})},10000);
+  r.w.onmessage=e=>{clearTimeout(t);ok(e.data)};r.w.postMessage({code,data:JSON.stringify(L.tables[0])})});
+}
+function visitor(){let v='';try{v=localStorage.getItem('lab-visitor')||'';if(!v){v=crypto.randomUUID();localStorage.setItem('lab-visitor',v)}}catch{v=v||'none'}return v}
+function openLive(){cur='live';nav();$('case').hidden=true;$('live').hidden=false;$('lq').focus({preventScroll:true});$('nav').scrollIntoView({block:'start'})}
+const left=n=>Number.isInteger(n)?` You can ask ${n} more today.`:'';
+let busy=false;
+async function ask(q){
+ if(busy)return;
+ if(!q){$('lstat').textContent='Type a question first, or pick one above.';return}
+ busy=true;$('send').disabled=true;$('lans').hidden=true;$('lstat').textContent='Claude is working on it. This can take up to a minute.';
+ python(); // start loading Python while Claude answers
+ let a;
+ try{
+  const res=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,visitor:visitor()})});
+  a=await res.json();if(!res.ok){$('lstat').textContent=(a.error||'Something went wrong. Please try again.')+left(a.left);a=null}
+ }catch{$('lstat').textContent='The lab server could not be reached. Check your connection and try again.';a=null}
+ if(a){$('lstat').textContent='Claude answered.'+left(a.left);answer(q,a)}
+ busy=false;$('send').disabled=false;
+}
+function answer(q,a){
+ const box=$('lans');box.hidden=false;
+ if(!a.answerable||!a.code.trim()){box.innerHTML=`<h3>Claude did not analyze this one</h3><p>${esc(a.conclusion)}</p>`;return}
+ box.innerHTML=`<h3>${esc(q)}</h3><div class="paper wide"><span class="lab">Claude's conclusion</span><p class="say" style="padding:0 12px">${esc(a.conclusion)}</p>
+<span class="lab">Choice it made about the data</span><p style="padding:0 12px">${esc(a.assumption)}</p>
+<span class="lab">Claude's code</span><pre>${esc(a.code)}</pre>
+<span class="lab">What the code really prints in your browser</span><p class="out" id="lout" role="status">Loading Python. The first time takes a little while.</p></div>
+<form id="lform"><h3>Now check it</h3><ul class="checks"><li>Does the printed result match the conclusion?</li><li>Did the code handle blank ratings and repeated orders sensibly?</li><li>Does the conclusion claim more than twelve rows can show?</li></ul>
+<label for="lnote"><b>What did you check, and what did you find?</b></label><textarea id="lnote" rows="2" maxlength="300"></textarea>
+<div class="go"><button class="main" type="submit" value="ok">I accept it</button><button class="quiet" type="submit" value="no">I found a problem</button><p id="lsaved" role="status" style="margin:0;flex:1 1 200px"></p></div></form>`;
+ const out=$('lout');
+ runCode(a.code).then(r=>{out.textContent=r.out.trim()||'(The code printed nothing.)';if(!r.ok)out.textContent='The code failed. '+out.textContent},()=>{out.textContent='Python could not load, so this code has not been run. Check it by hand with the table.'});
+ let entry=null;
+ $('lform').onsubmit=e=>{e.preventDefault();const note=$('lnote').value.trim();
+  if(!note){$('lsaved').textContent='Write down your evidence first.';$('lnote').focus();return}
+  if(!entry||!mine.includes(entry)){entry={q};mine.push(entry)}
+  entry.ok=e.submitter?.value!=='no';entry.note=note;log();$('lsaved').textContent='Added to your validation log below.'};
+}
+if(API){
+ $('ldata').innerHTML=table(L.tables[0],true,'l');sum('l',L);picker('l',()=>L);
+ $('ideas').innerHTML=ideas.map(t=>`<button class="quiet" type="button">${esc(t)}</button>`).join('');
+ $('ideas').onclick=e=>{const b=e.target.closest('button');if(b){$('lquestion').value=b.textContent;$('lquestion').focus()}};
+ $('ask').onsubmit=e=>{e.preventDefault();ask($('lquestion').value.trim())};
+ $('foot').textContent='only the Live section contacts Claude. It sends your question, and counts questions per day to keep the lab affordable.';
+}
 show(0);log();
 }</script>
 </body></html>
