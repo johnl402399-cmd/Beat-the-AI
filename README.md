@@ -1,1 +1,1 @@
-# ai-answer-checking-lab
+# Beat the AI
