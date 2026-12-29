@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="en"><head>
 <meta charset="utf-8">
-<title>AI answer-checking lab</title>
+<title>Beat the AI</title>
 <meta name="claude:search" content="An interactive classroom exercise on checking AI-written data analysis. The visitor reads a question about a small made-up café dataset, an AI's pandas code and conclusion, then marks the line that is wrong or accepts the answer and sees the explanation. Looks like blue-bar computer printout marked with a red pencil. Also: AI verification quiz, spot the bug, pandas error hunt.">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <!-- LIVE QUESTIONS: paste your Cloudflare Worker address between the quotes, for example https://ai-lab.yourname.workers.dev
@@ -125,12 +125,12 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 <textarea id="lquestion" rows="2" maxlength="300" placeholder="Which item brings in the most revenue?"></textarea>
 <div class="go" id="ideas"></div>
 <div class="go"><button class="main" id="send">Ask Claude</button><p id="lstat" role="status"></p></div>
-<p class="lab" style="padding-inline:0">Do not type personal information. Your question is sent to Claude through this lab's server.</p></form>
+<p class="lab" style="padding-inline:0">Do not type personal information. Your question is sent to Claude through this application's server.</p></form>
 <div id="lans" hidden></div></div>
 </div></section>
 <section class="log"><h2>Your validation log</h2><p id="score" aria-live="polite"></p><ol id="log"></ol><button class="quiet" id="reset" type="button" hidden style="margin-top:14px">Start over</button></section>
 </main>
-<section class="design"><h2>How this exercise teaches</h2>
+<section class="design"><h2>How this application teaches</h2>
 <p>A person who understands the analysis can direct and check an AI. A person who does not will be misled by it.</p>
 <div class="two">
 <div><h3>Fundamentals come first</h3><p>In the course this was built for, students write pandas by hand, without AI, for the first seven weeks. Every check here uses only those basics: counting rows, adding a column, comparing groups.</p></div>
@@ -303,7 +303,7 @@ async function ask(q){
  try{
   const res=await fetch(API,{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({question:q,visitor:visitor()})});
   a=await res.json();if(!res.ok){$('lstat').textContent=(a.error||'Something went wrong. Please try again.')+left(a.left);a=null}
- }catch{$('lstat').textContent='The lab server could not be reached. Check your connection and try again.';a=null}
+ }catch{$('lstat').textContent='The server could not be reached. Check your connection and try again.';a=null}
  if(a){$('lstat').textContent='Claude answered.'+left(a.left);answer(q,a)}
  busy=false;$('send').disabled=false;
 }
@@ -330,7 +330,7 @@ if(API){
  $('ideas').innerHTML=ideas.map(t=>`<button class="quiet" type="button">${esc(t)}</button>`).join('');
  $('ideas').onclick=e=>{const b=e.target.closest('button');if(b){$('lquestion').value=b.textContent;$('lquestion').focus()}};
  $('ask').onsubmit=e=>{e.preventDefault();ask($('lquestion').value.trim())};
- $('foot').textContent='only the Live section contacts Claude. It sends your question, and counts questions per day to keep the lab affordable.';
+ $('foot').textContent='only the Live section contacts Claude. It sends your question, and counts questions per day to keep the application affordable.';
 }
 show(0);log();
 }</script>
