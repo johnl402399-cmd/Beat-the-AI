@@ -64,6 +64,10 @@ legend{padding:0;margin-bottom:10px;font-weight:600}
 .out{margin:0;padding:12px 12px 12px 42px;font:600 16px/1.45 var(--mono);white-space:pre-wrap}
 .lab{font-size:14px;color:var(--mute);padding:8px 12px 2px;display:block}
 .say{font-size:17px}
+#case .bench{row-gap:0}#case .bench>*{display:grid;grid-row:span 4;grid-template-rows:subgrid}
+#fs{display:contents}#case legend,#case .bench h3{font-size:16px;font-weight:700;line-height:1.55;margin:0 0 6px}
+#data,#ans{display:flex;flex-direction:column}#data .paper:last-child,#ans .paper{flex:1}
+#case .sum,#case .go{margin-top:14px;align-content:start;align-items:center}#case .sum p,#case .go .quiet{min-height:48px}#case .sum p{display:flex;flex-direction:column;justify-content:center}#case .sum .quiet{min-height:48px}
 .ok{margin-top:12px;border:2px solid var(--line);background:none!important;border-radius:6px}
 .go{display:flex;flex-wrap:wrap;gap:12px;margin-top:14px;align-items:center}
 .main{background:var(--btn);color:var(--btnink);border:0;border-radius:6px;min-height:48px;padding:0 22px;font:600 16px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
@@ -95,7 +99,7 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 .design{background:var(--band);color:#fff}
 .design .two{margin-top:20px}.design p{margin:0}.design>p{max-width:1240px;margin-inline:auto}
 .design .foot{margin-top:28px;font-size:15px}.design .note{margin-top:20px;padding-top:20px;border-top:1px solid #ffffff55}
-@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}#case .bench>form{margin-top:28px}}
 @media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small,nav .live .l{display:none}nav .live .s{display:inline}nav{gap:4px}nav .live{flex:1.7}nav .live i{margin-right:4px}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}#ldata table{font-size:13px;letter-spacing:-.04em}#ldata th{font-size:13px}#ldata th,#ldata td{padding:0 2px}.lab{padding-inline:8px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style></head><body>
@@ -110,7 +114,7 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 <div class="bench">
 <div><h3>The data</h3><p>Tick rows to add them up yourself.</p><div id="data"></div>
 <div class="sum"><p id="sum" aria-live="polite"></p><button class="quiet" id="all" type="button">Select all</button></div></div>
-<form id="form"><fieldset id="fs"><legend>The AI's answer: is any part wrong?</legend><div id="ans"></div></fieldset>
+<form id="form"><fieldset id="fs"><legend>The AI's answer</legend><p>Mark the part that is wrong, or accept the answer.</p><div id="ans"></div></fieldset>
 <div class="go"><button class="main" id="check" disabled>Check my verdict</button><button class="quiet" id="hb" type="button">Give me a hint</button><p id="hint" aria-live="polite"></p></div></form>
 </div>
 <div id="res" tabindex="-1" hidden></div>
@@ -120,7 +124,7 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 <div class="bench">
 <div><h3>The data</h3><p>Tick rows to add them up yourself.</p><div id="ldata"></div>
 <div class="sum"><p id="lsum" aria-live="polite"></p><button class="quiet" id="lall" type="button">Select all</button></div></div>
-<div><form id="ask"><label for="lquestion"><b>Your question about this data</b></label>
+<div><form id="ask"><label for="lquestion"><b>Your question</b></label><p style="margin:6px 0 12px">Write your own, or pick one below.</p>
 <textarea id="lquestion" rows="2" maxlength="300" placeholder="Which item brings in the most revenue?"></textarea>
 <div class="go" id="ideas"></div>
 <div class="go"><button class="main" id="send">Ask Claude</button><p id="lstat" role="status"></p></div>
