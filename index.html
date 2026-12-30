@@ -24,13 +24,14 @@ h1{font-size:clamp(32px,4.4vw,48px);line-height:1.05;margin-block:0 12px;letter-
 h2{font-size:clamp(23px,2.6vw,31px);line-height:1.15;margin:0 0 12px;letter-spacing:-.01em}
 h3{font-size:16px;margin:0 0 6px}
 p{margin:0 0 12px;max-width:68ch}
-header>p{max-width:1240px;margin-inline:auto}header p span{display:block;max-width:68ch}
-.top{display:grid;grid-template-columns:minmax(0,7fr) minmax(0,5fr);gap:14px clamp(20px,3vw,44px);align-items:start;margin-bottom:14px}
-.aim{font-size:19px;line-height:1.4;margin:0}
-address{font-style:normal;font-size:15px;line-height:1.45}address b{display:block;font-size:18px}address span{display:block;margin-top:4px}
+.by{font-size:15px;margin:0 0 20px;opacity:.88;max-width:none}
+.aim{font-size:19px;line-height:1.45;margin:0;max-width:860px}
 nav{display:flex;gap:6px;margin-top:22px}
 nav button{flex:1;max-width:190px;min-height:48px;border:0;border-radius:6px 6px 0 0;background:#ffffff26;color:#fff;font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer;padding:4px}
 nav button[aria-current=true]{background:var(--bg);color:var(--ink)}
+nav .live{margin-left:auto;max-width:210px;background:none;border:2px solid #fff;border-bottom:0}
+nav .live i{display:inline-block;width:9px;height:9px;border-radius:50%;background:#ff6a5a;margin-right:7px}
+nav .live .s{display:none}
 nav small{display:block;font-size:13px;font-weight:400}
 button,label,input{touch-action:manipulation}
 :focus-visible{outline:3px solid var(--red);outline-offset:2px}
@@ -51,7 +52,6 @@ input[type=checkbox],input[type=radio]{accent-color:var(--red);width:18px;height
 .sum{display:flex;flex-wrap:wrap;gap:6px 16px;align-items:center;margin-top:12px;font-size:15px}
 .sum p{margin:0;flex:1 1 220px}
 .sum b{font-family:var(--mono)}
-.golive{display:block;margin-top:14px;border-color:#fff!important;color:#fff!important}
 .quiet{border:1px solid var(--line);background:none;color:inherit;border-radius:6px;min-height:44px;padding:0 14px;font:600 15px "IBM Plex Sans",system-ui,sans-serif;cursor:pointer}
 fieldset{border:0;margin:0;padding:0}
 legend{padding:0;margin-bottom:10px;font-weight:600}
@@ -94,18 +94,15 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 .log li b{font-weight:600}
 .design{background:var(--band);color:#fff}
 .design .two{margin-top:20px}.design p{margin:0}.design>p{max-width:1240px;margin-inline:auto}
-.design .foot{margin-top:28px;font-size:15px}
-@media(max-width:860px){.bench,.two,.top{grid-template-columns:minmax(0,1fr)}}
-@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small{display:none}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}#ldata table{font-size:13px;letter-spacing:-.04em}#ldata th{font-size:13px}#ldata th,#ldata td{padding:0 2px}.lab{padding-inline:8px}}
+.design .foot{margin-top:28px;font-size:15px}.design .note{margin-top:20px;padding-top:20px;border-top:1px solid #ffffff55}
+@media(max-width:860px){.bench,.two{grid-template-columns:minmax(0,1fr)}}
+@media(max-width:600px){.log li{grid-template-columns:minmax(0,1fr)}.paper{padding-inline:22px}table{font-size:14px}th,td{padding:0 5px}nav small,nav .live .l{display:none}nav .live .s{display:inline}nav{gap:4px}nav .live{flex:1.7}nav .live i{margin-right:4px}.opt{padding-inline:8px;gap:9px}.opt code{font-size:14px}.out{padding-left:35px}#ldata table{font-size:13px;letter-spacing:-.04em}#ldata th{font-size:13px}#ldata th,#ldata td{padding:0 2px}.lab{padding-inline:8px}}
 @media(prefers-reduced-motion:no-preference){html{scroll-behavior:smooth}}
 </style></head><body>
 <header>
-<div class="top"><div><h1>Beat the AI</h1>
-<p class="aim">An AI application for auditing AI-generated analytics.</p></div>
-<address><b>Yucong Liu, Ph.D.</b><span>Associate Professor of Information Systems and Analytics</span>
-<span>Certifications: Vanderbilt University – Generative AI Software Engineering | IBM Data Science | CompTIA Security+</span></address></div>
-<p><span>An AI analyzed some data for a campus café. Its code runs without errors, but that does not make the answer right. Check it against the data, then accept it or mark the line that is wrong.</span></p>
-<div><button class="quiet golive" id="golive" type="button" hidden>Or ask Claude your own question, live</button></div>
+<div><h1>Beat the AI</h1>
+<p class="by">By Yucong Liu, Ph.D., Associate Professor of Information Systems and Analytics</p>
+<p class="aim">An AI answered six questions about a campus café. Every answer looks reasonable, but some are wrong. Check each one against the data, then accept it or mark the line that is wrong.</p></div>
 <nav id="nav" aria-label="Cases"></nav>
 </header>
 <main>
@@ -141,6 +138,7 @@ textarea{width:100%;font:16px/1.5 "IBM Plex Sans",system-ui,sans-serif;color:inh
 <div><h3>The log is the habit</h3><p>What did the AI claim, what did you check, and what did you find? Writing it down turns a feeling about an answer into evidence.</p></div>
 </div>
 <p class="foot">The café and its data are invented. The AI answers are samples written in advance, with typical mistakes; <span id="foot">this page does not contact an AI service and saves nothing you do.</span></p>
+<p class="foot note"><b>Author note.</b> Yucong Liu is an Associate Professor of Information Systems and Analytics at Shippensburg University. Certifications: Generative AI Software Engineering (Vanderbilt University), IBM Data Science, and CompTIA Security+.</p>
 </section>
 <script type="application/json" id="cases">[
 {"name":"Ratings","q":"What is the average customer rating?",
@@ -212,7 +210,7 @@ const fmt=n=>String(Math.round(n*100)/100);
 const place=(c,v)=>v==='ok'?'Accepted it':v==='say'?'Marked the conclusion':'Marked line '+(+v+1);
 const key=c=>c.wrong===null?'ok':String(c.wrong);
 const caught=(c,v)=>v===key(c);
-const nav=()=>{$('nav').innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-current="${i===cur}" aria-label="Case ${i+1}: ${esc(c.name)}${done[i]?', checked':''}">${i+1}${done[i]?' ✓':''}<small>${esc(c.name)}</small></button>`).join('')+(API?`<button type="button" data-i="live" aria-current="${cur==='live'}">Live<small>Ask Claude</small></button>`:'')};
+const nav=()=>{$('nav').innerHTML=C.map((c,i)=>`<button type="button" data-i="${i}" aria-current="${i===cur}" aria-label="Case ${i+1}: ${esc(c.name)}${done[i]?', checked':''}">${i+1}${done[i]?' ✓':''}<small>${esc(c.name)}</small></button>`).join('')+(API?`<button type="button" class="live" data-i="live" aria-label="Live: ask Claude your own question" aria-current="${cur==='live'}"><i></i><span class="l">Ask Claude</span><span class="s">Live</span><small>Live</small></button>`:'')};
 const table=(t,pick,id='r')=>`<div class="paper${pick?' pickable':''}"><table><caption>${esc(t.name)}</caption><thead><tr>${pick?'<th><span aria-hidden="true"></span></th>':''}${t.cols.map((h,j)=>`<th class="${num(t,j)?'n':''}">${esc(h)}</th>`).join('')}</tr></thead><tbody>${t.rows.map((r,i)=>`<tr>${pick?`<td><input type="checkbox" id="${id}${i}" data-r="${i}" aria-label="Row ${i+1}: ${esc(r.map(v=>v??'blank').join(', '))}"></td>`:''}${r.map((v,j)=>`<td class="${num(t,j)?'n':''}">${v===null?'':esc(v)}</td>`).join('')}</tr>`).join('')}</tbody></table></div>`;
 function num(t,j){return j>0&&t.rows.some(r=>typeof r[j]==='number')}
 const boxes=k=>[...$(k+'data').querySelectorAll('[data-r]')];
@@ -338,7 +336,6 @@ function answer(q,a){
   entry.ok=e.submitter?.value!=='no';entry.note=note;log();$('lsaved').textContent='Added to your validation log below.'};
 }
 if(API){
- $('golive').hidden=false;$('golive').onclick=openLive;
  $('ldata').innerHTML=table(L.tables[0],true,'l');sum('l',L);picker('l',()=>L);
  $('ideas').innerHTML=ideas.map(t=>`<button class="quiet" type="button">${esc(t)}</button>`).join('');
  $('ideas').onclick=e=>{const b=e.target.closest('button');if(b){$('lquestion').value=b.textContent;$('lquestion').focus()}};
